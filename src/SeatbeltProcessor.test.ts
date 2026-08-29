@@ -3,7 +3,7 @@ import assert from "node:assert"
 import type { Linter } from "eslint"
 import { SeatbeltFile } from "./SeatbeltFile"
 import type { SeatbeltArgs } from "./SeatbeltConfig"
-import { transformMessages } from "./SeatbeltProcessor"
+import { maybeWriteStateUpdate, transformMessages } from "./SeatbeltProcessor"
 
 function makeArgs(overrides: Partial<SeatbeltArgs> = {}): SeatbeltArgs {
   return {
@@ -199,5 +199,27 @@ describe("transformMessages", () => {
     assert.strictEqual(result.length, 1)
     assert.strictEqual(result[0].severity, 2)
     assert.strictEqual(result[0].message, "Original: some-other-rule")
+  })
+})
+
+describe("maybeWriteStateUpdate", () => {
+  test("reports a frozen rule whose error count dropped to zero", () => {
+    const seatbeltFile = makeSeatbeltFile({
+      "src/file.ts": { "no-console": 1 },
+    })
+
+    const result = maybeWriteStateUpdate(
+      makeArgs({ frozen: true }),
+      seatbeltFile,
+      "src/file.ts",
+      new Map(),
+    )
+
+    assert.ok(result)
+    assert.strictEqual(result.length, 1)
+    assert.strictEqual(result[0].ruleId, "no-console")
+    assert.strictEqual(result[0].severity, 2)
+    assert.ok(result[0].message.includes("Expected 1 error, found 0"))
+    assert.ok(result[0].message.includes("If you fixed 1 error"))
   })
 })

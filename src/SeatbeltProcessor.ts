@@ -248,7 +248,8 @@ function countRuleIds(messages: Linter.LintMessage[]): Map<RuleId, number> {
   return ruleToErrorCount
 }
 
-function maybeWriteStateUpdate(
+/** @internal exported for testing */
+export function maybeWriteStateUpdate(
   args: SeatbeltArgs,
   stateFile: SeatbeltFile,
   filename: string,
@@ -263,7 +264,12 @@ function maybeWriteStateUpdate(
     stateFile.readSync()
   }
 
-  const ruleToMaxErrorCount = stateFile.getMaxErrors(filename)
+  // updateMaxErrors mutates the cached map, even in frozen mode. Keep the
+  // previous counts so removed rules can still be reported below.
+  const maxErrors = args.frozen
+    ? stateFile.getMaxErrors(filename)
+    : undefined
+  const ruleToMaxErrorCount = maxErrors && new Map(maxErrors)
   const { removedRules } = stateFile.updateMaxErrors(
     filename,
     args,
@@ -363,7 +369,7 @@ function messageFrozenUnderMaxErrorCountText(
   errorCount: number,
   maxErrorCount: number,
 ) {
-  const fixed = errorCount - maxErrorCount
+  const fixed = maxErrorCount - errorCount
   const fixedMessage = fixed === 1 ? "error" : "errors"
   return `
 [${name}]: ${SEATBELT_FROZEN}: Expected ${maxErrorCount} ${pluralErrors(maxErrorCount)}, found ${errorCount}.
