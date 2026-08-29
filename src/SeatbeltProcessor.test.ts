@@ -138,7 +138,7 @@ describe("transformMessages", () => {
     assert.ok(result[0].message.includes("Remove"))
   })
 
-  test("transformMessages() quiet preserves frozen-mode warnings", () => {
+  test("transformMessages() quiet preserves frozen-mode errors", () => {
     const seatbeltFile = makeSeatbeltFile({
       "src/file.ts": { "no-console": 5 },
     })
@@ -158,7 +158,7 @@ describe("transformMessages", () => {
     )
 
     assert.strictEqual(result.length, 2)
-    assert.strictEqual(result[0].severity, 1)
+    assert.strictEqual(result[0].severity, 2)
     assert.ok(result[0].message.includes("SEATBELT_FROZEN"))
   })
 

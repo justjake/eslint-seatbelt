@@ -196,7 +196,7 @@ export function transformMessages(
     } else {
       if (args.frozen) {
         // We're frozen, so it's actually an error to decrease the error count.
-        // Frozen warnings are always shown, even in quiet mode.
+        // Frozen errors are always shown, even in quiet mode.
         return messageFrozenUnderMaxErrorCount(
           message,
           filename,
@@ -380,7 +380,7 @@ function messageFrozenUnderMaxErrorCount(
 ): Linter.LintMessage {
   return {
     ...message,
-    severity: 1,
+    severity: 2,
     message: `${message.message}\n${messageFrozenUnderMaxErrorCountText(seatbeltFilename, errorCount, maxErrorCount)}`,
   }
 }
